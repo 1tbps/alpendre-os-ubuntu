@@ -4,7 +4,7 @@ Distribuição Linux com KDE Plasma puro sobre o Ubuntu, sucessora do Alpendre O
 (repositório `alpendre-os`, a ser renomeado para `alpendre-os-debian`).
 
 - Base: versões semestrais do Ubuntu (hoje 26.10 "Stonking Stingray"), só amd64, Secure Boot ligado.
-- Versão: número do Ubuntu + codinome de tipo de porta (26.10 **Arco**). Em desenvolvimento: `26.10~devN`.
+- Versão: número do Ubuntu + codinome de portal famoso (26.10 **Arco**). Em desenvolvimento: `26.10~devN`.
 - KDE Plasma puro, Wayland padrão, BTRFS + Timeshift, sem Snap, Flatpak de fábrica.
 - Atualizações só pelo Discover; pacotes próprios no repositório APT único do Alpendre, `alpendre-os-apt`
   (uma pasta por distribuição).

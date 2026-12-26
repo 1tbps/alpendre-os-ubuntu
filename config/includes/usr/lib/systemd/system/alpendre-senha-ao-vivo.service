@@ -1,7 +1,7 @@
 # Sessão ao vivo do Alpendre OS (pendrive): usuário alpendreos com a senha temporária "alpendreos" (nome "Alpendre OS"), nas três
 # distribuições do Alpendre (o casper deixa a senha vazia). Só no pendrive (boot=casper).
 [Unit]
-Description=Alpendre OS: senha temporária da sessão ao vivo
+Description=Alpendre OS: senha temporária e tela sem bloqueio na sessão ao vivo
 ConditionKernelCommandLine=boot=casper
 After=live-config.service
 Before=display-manager.service
@@ -9,6 +9,9 @@ Before=display-manager.service
 [Service]
 Type=oneshot
 ExecStart=/bin/sh -c 'getent passwd alpendreos >/dev/null && echo alpendreos:alpendreos | chpasswd'
+# a tela não se tranca sozinha no meio da instalação (o sistema instalado continua trancando: esta
+# mudança fica só na memória do pendrive)
+ExecStart=/bin/sh -c 'grep -qs "^Autolock=" /etc/xdg/kscreenlockerrc || printf "\\n[Daemon]\\nAutolock=false\\nLockOnResume=false\\n" >> /etc/xdg/kscreenlockerrc'
 
 [Install]
 WantedBy=multi-user.target
