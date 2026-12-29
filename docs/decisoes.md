@@ -36,7 +36,7 @@ Visual
 - Janelas com cantos arredondados de 16 px, sem borda colorida (decidido em 09/12/2026) e sem sombra visível; botões redondos estilo macOS (Sierra Breeze Enhanced, com o mesmo raio).
 - Janelas maximizadas e lado a lado com espaço em volta, estilo macOS (script do KWin alpendre-espaco-janelas); painel sempre flutuante. Chrome com a barra de título do sistema.
 - Botão Iniciar com a porta do Alpendre.
-- Ícones: elementary-xfce (base dos temas Alpendre), Breeze, Papirus, Kora e Colloid; todo tema de ícones busca no Breeze o que falta. Cursores: Bibata (padrão), Breeze e DMZ. Nada de temas de outros ambientes além desses.
+- Ícones (decidido em 29/12/2026): só os do Alpendre na lista: Porta, Porta Suave e Arco, claros e escuros. O elementary-xfce fica instalado, fora da lista, porque completa os nossos; o Breeze (trocado pelo alpendre-sem-breeze), Papirus, Kora e Colloid saíram. Cursores: Bibata (padrão), Breeze e DMZ. Nada de temas de outros ambientes além desses.
 - Papéis de parede do Alpendre Debian junto com os do KDE. App de boas-vindas no primeiro login.
 
 Reaproveitar do Alpendre Debian antigo só o que for compatível com Ubuntu/KDE, e do Guia Ubuntu REDE.SP (artefato) o que não for específico do trabalho.

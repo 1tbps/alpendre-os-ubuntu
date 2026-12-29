@@ -16,7 +16,7 @@ unar
 # formatar e reparar pendrives e HDs NTFS e exFAT (Gerenciador de partições, Discos)
 ntfs-3g
 exfatprogs
-# ícones SVG nos programas GTK (o Papirus é todo em SVG)
+# ícones SVG nos programas GTK (os do Alpendre são todos em SVG)
 librsvg2-common
 # Codecs de fábrica (o VLC já traz os dele; estes servem para o resto do sistema).
 # Sem ubuntu-restricted-extras porque ele puxa as fontes da Microsoft, que são opcionais.
