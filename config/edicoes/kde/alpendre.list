@@ -1,3 +1,4 @@
 # Componentes do Alpendre (alpendre-componentes) só da edição KDE
-alpendre-icones-extras
 alpendre-kde-tema
+# ocupa o lugar do breeze-icon-theme, que o KDE exige (o tema de ícones Breeze sai da ISO)
+alpendre-sem-breeze
