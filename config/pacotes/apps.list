@@ -25,8 +25,8 @@ gstreamer1.0-plugins-good
 gstreamer1.0-plugins-bad
 gstreamer1.0-plugins-ugly
 gstreamer1.0-libav
-# Navegadores em .deb: Chrome (Google) e Firefox (Mozilla). O token do certificado não funciona bem no Flatpak.
-google-chrome-stable
+# Navegadores em .deb: Brave e Firefox (Mozilla). O token do certificado não funciona bem no Flatpak.
+brave-browser
 firefox
 # português do Firefox, da Mozilla (o pacote exige a mesma versão do firefox)
 firefox-l10n-pt-br

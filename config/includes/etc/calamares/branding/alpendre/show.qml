@@ -18,7 +18,7 @@ Presentation {
         "Bem-vindo ao Alpendre OS KDE Plasma.",
         "Atualizações e novas versões chegam pela Central de Programas (Discover).",
         "O Timeshift guarda cópias do sistema para voltar atrás se algo der errado.",
-        "Chrome, Firefox, Sublime Text e VLC já vêm instalados.",
+        "Brave, Firefox, Sublime Text e VLC já vêm instalados.",
         "Mais programas no Discover, inclusive do Flathub.",
         "Aparência, papel de parede e temas: tudo nas Configurações do sistema."
     ]
