@@ -63,7 +63,7 @@ cp /etc/resolv.conf "$CH/etc/resolv.conf" 2>/dev/null || echo "nameserver 1.1.1.
 printf '#!/bin/sh\nexit 101\n' > "$CH/usr/sbin/policy-rc.d"; chmod +x "$CH/usr/sbin/policy-rc.d"
 echo "alpendre" > "$CH/etc/hostname"
 
-etapa "2. Repositórios extras (Sublime, Brave, Firefox) e bloqueio do Snap"
+etapa "2. Repositórios extras (Sublime, Firefox) e bloqueio do Snap"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/etc/apt/." "$CH/etc/apt/"
 mkdir -p "$CH/etc/apt/keyrings" "$CH/usr/share/keyrings"
 # Cada chave só entra se for a esperada (impressões digitais conferidas em 2026-12-13); se o
@@ -78,16 +78,13 @@ chave() {  # chave URL DESTINO IMPRESSAO-DIGITAL...
 }
 chave https://download.sublimetext.com/sublimehq-pub.gpg "$CH/etc/apt/keyrings/sublimehq-pub.asc" \
   1EDDE2CDFC025D17F6DA9EC0ADAE6AD28A8F901A 1B64279675A4299DCFC70858CA464A9A222D23D0 EBC733B78AAB352DC773BF857FE2FA12CF6E38F2
-# Brave: impressões conferidas em 2026-12-30 (assinam o repositório; as mesmas do pacote brave-keyring)
-chave https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg "$CH/usr/share/keyrings/brave-browser-archive-keyring.gpg" \
-  DBF1A116C220B8C7164F98230686B78420038257 47D32A74E9A9E013A4B4926C68D513D36A73CD96 B2A3DCA350E67256740DF904DE4EC67BE4B0DCA0
 chave https://packages.mozilla.org/apt/repo-signing-key.gpg "$CH/usr/share/keyrings/packages.mozilla.org.asc" \
   35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
 
 etapa "3. Pacotes"
 no_chroot apt-get update
 no_chroot apt-get install -y ca-certificates
-no_chroot apt-get update   # de novo: os repositórios HTTPS (Sublime, Brave, Firefox) só leem com os certificados instalados
+no_chroot apt-get update   # de novo: os repositórios HTTPS (Sublime, Firefox) só leem com os certificados instalados
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R"/config/pacotes/base.list "$E"/pacotes.list "$R"/config/pacotes/apps.list "$R"/config/pacotes/corporativo.list)
 for p in $(lista "$R/config/pacotes/remover.list"); do
   no_chroot dpkg -s "$p" >/dev/null 2>&1 && no_chroot apt-get purge -y "$p" || true
@@ -97,8 +94,6 @@ no_chroot apt-get autoremove -y --purge
 if no_chroot dpkg -s xserver-xorg-core >/dev/null 2>&1 && ! no_chroot dpkg -s xserver-xorg-input-libinput >/dev/null 2>&1; then
   echo "ERRO: o Xorg entrou sem o xserver-xorg-input-libinput (teclado e mouse não funcionariam no login)" >&2; exit 1
 fi
-# do Brave fica só o nosso repositório (o pacote herda do Chrome o código que cria outro)
-rm -f "$CH"/etc/apt/sources.list.d/brave-browser.{list,sources}
 # Identificação do Alpendre OS (os-release, issue) e repositório de atualizações (chave + alpendre.sources).
 # Com ele instalado, os componentes do Alpendre vêm do APT do Alpendre, como nas máquinas instaladas.
 deb=$("$R/scripts/empacotar-release.sh" "$CH/tmp/alpendre-debs")

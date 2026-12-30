@@ -1,0 +1,12 @@
+{
+  "policies": {
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "UserMessaging": { "SkipOnboarding": true },
+    "RequestedLocales": ["pt-BR"],
+    "Preferences": {
+      "spellchecker.dictionary_path": { "Value": "/usr/share/hunspell", "Status": "default" }
+    }
+  }
+}

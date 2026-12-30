@@ -15,6 +15,7 @@ GRUPOS = {
     "nvidia": ['nvidia-driver'],
     "fontes-ms": ['ttf-mscorefonts-installer'],
     "corporativo": ['alpendre-corporativo'],
+    "brave": ['brave-browser'],
     "chrome": ['google-chrome-stable'],
     "onlyoffice": ['onlyoffice-desktopeditors'],
     "anydesk": ['anydesk'],
