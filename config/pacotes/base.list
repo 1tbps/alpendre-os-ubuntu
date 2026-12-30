@@ -11,9 +11,8 @@ casper
 shim-signed
 grub-efi-amd64-signed
 grub-efi-amd64
-# menu do GRUB com o tema Breeze (o Starfield fica como opção)
+# tema Breeze do GRUB: reserva, se o do Alpendre (alpendre-grub-tema) faltar
 grub-theme-breeze
-grub-theme-starfield
 mokutil
 # troca a entrada "alpendre" da placa-mãe por "Alpendre OS (Ubuntu)" (/usr/lib/alpendre/efi-nome)
 efibootmgr

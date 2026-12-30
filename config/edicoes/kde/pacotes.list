@@ -55,10 +55,7 @@ breeze
 elementary-xfce-icon-theme
 # Ícones: 29/12, só os do Alpendre (Porta, Porta Suave e Arco) aparecem na lista das Configurações. O
 # elementary-xfce fica porque completa os nossos; Papirus, Kora e Colloid saíram.
-# Cursores à escolha em Configurações > Aparência (escolhidos pelo Fernando).
-# Cursores: Breeze (KDE) + Bibata (padrão) e DMZ, neutros; Yaru saiu (é do Ubuntu/GNOME).
-bibata-cursor-theme
-dmz-cursor-theme
+# Cursores: só os do Alpendre (pacote alpendre-cursores). O Breeze vem com o KDE, fora da lista.
 cryptsetup
 cryptsetup-initramfs
 cups-bsd
