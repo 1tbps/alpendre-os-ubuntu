@@ -14,7 +14,7 @@ grub-efi-amd64
 # tema Breeze do GRUB: reserva, se o do Alpendre (alpendre-grub-tema) faltar
 grub-theme-breeze
 mokutil
-# troca a entrada "alpendre" da placa-mãe por "Alpendre OS (Ubuntu)" (/usr/lib/alpendre/efi-nome)
+# troca a entrada "alpendre" da placa-mãe por "Alpendre OS Deserto" (/usr/lib/alpendre/efi-nome)
 efibootmgr
 os-prober
 btrfs-progs
