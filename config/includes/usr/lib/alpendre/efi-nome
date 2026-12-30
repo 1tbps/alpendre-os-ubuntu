@@ -1,7 +1,8 @@
 #!/bin/sh
-# Alpendre OS: nome da entrada de boot na placa-mãe com a variante: "Alpendre OS (Debian)" ou "Alpendre OS (Ubuntu)".
+# Alpendre OS: nome da entrada de boot na placa-mãe com um nome próprio de cada versão: "Alpendre OS Portal"
+# (base Debian) ou "Alpendre OS Deserto" (base Ubuntu). Sem a marca da distribuição de base no nome (30/12/2026).
 # O grub-install grava a entrada como "alpendre" (ou "Alpendre OS") e o BOOTX64.CSV do shim vem com "debian"/"ubuntu".
-# Usa a variante e não a versão: a entrada é gravada uma vez só e a versão muda nas atualizações.
+# Usa um nome fixo e não o número da versão: a entrada é gravada uma vez só e a versão muda nas atualizações.
 #
 #   efi-nome          instalação: CSV + troca a entrada do grub-install pela com nome (rodado pelo instalador)
 #   efi-nome --csv    só o CSV (rodado depois do apt, porque o grub-install repõe o original)
@@ -13,11 +14,11 @@ D=/boot/efi/EFI/alpendre
 
 . /etc/os-release
 case "$ID" in
-    debian) V=Debian ;;
-    ubuntu) V=Ubuntu ;;
-    *) V=$ID ;;
+    debian) V=Portal ;;
+    ubuntu) V=Deserto ;;
+    *) V= ;;
 esac
-N="Alpendre OS ($V)"
+N="Alpendre OS${V:+ $V}"
 
 # BOOTX64.CSV (UTF-16LE): o shim (fbx64) usa este nome se tiver de recriar a entrada
 csv=$(mktemp)
