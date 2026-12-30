@@ -1,5 +1,5 @@
 #!/bin/sh
-# Flathub de fábrica, para todos os usuários (aparece no Discover). Navegadores vêm em .deb (Chrome do Google, Firefox da Mozilla).
+# Flathub de fábrica, para todos os usuários (aparece no Discover). O navegador vem em .deb (Firefox da Mozilla).
 set -e
 flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 # Apps Flatpak também leem o ~/.XCompose (' + c = ç em vez de ć; ver 0400-teclados)

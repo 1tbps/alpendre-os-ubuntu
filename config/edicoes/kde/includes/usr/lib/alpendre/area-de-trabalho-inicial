@@ -1,6 +1,6 @@
 #!/bin/sh
 # Alpendre OS: ícones da área de trabalho no primeiro login de cada usuário (local ou do AD),
-# como no Windows: Este computador, Lixeira, pasta do usuário, Chrome e Firefox.
+# como no Windows: Este computador, Lixeira, pasta do usuário, Firefox (e Brave e Chrome, se escolhidos nos opcionais).
 marca="${XDG_CONFIG_HOME:-$HOME/.config}/alpendre/area-de-trabalho-pronta"
 [ -e "$marca" ] && exit 0
 xdg-user-dirs-update 2>/dev/null
@@ -30,7 +30,7 @@ D
 link este-computador "Este computador" computer "remote:/"
 lixeira
 link pasta-pessoal "$(id -un)" user-home "file://$HOME"
-for app in google-chrome firefox; do
+for app in firefox brave-browser google-chrome; do
   [ -f "/usr/share/applications/$app.desktop" ] && cp "/usr/share/applications/$app.desktop" "$dir/" && chmod +x "$dir/$app.desktop"
 done
 # Na sessão ao vivo (pendrive), o atalho do instalador

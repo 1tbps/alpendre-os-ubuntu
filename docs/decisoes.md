@@ -18,7 +18,8 @@ Sistema
 - Wayland padrão; sessão X11 instalada enquanto o KDE oferecer (a 26.10 é a última com X11).
 - Acesso remoto: xrdp na sessão X11 (aceita usuários do domínio) e RustDesk/AnyDesk para acesso sem ninguém; o KRDP vem instalado e substitui o xrdp quando a base tiver Plasma 6.9 + Plasma Login Manager com login remoto (bugs KDE 481912 e 527191).
 - BTRFS (@ e @home) com Timeshift; snapshot automático antes de atualizações apt; frequência definida pelo usuário.
-- Sem Snap. Flatpak + Flathub de fábrica. Navegadores em .deb: Google Chrome (padrão, repositório do Google) e Firefox (repositório oficial da Mozilla). Flatpak não por causa do token do certificado. Editor só o Sublime Text.
+- Sem Snap. Flatpak + Flathub de fábrica. Navegador em .deb: Firefox (repositório oficial da Mozilla), o padrão (desde 30/12/2026; Brave e Google Chrome são "Programas opcionais", baixados direto de cada empresa, porque os termos do Google não deixam distribuir o Chrome na ISO). Flatpak não por causa do token do certificado. Editor só o Sublime Text.
+- Firefox (30/12/2026): em português do Brasil desde a primeira abertura, com corretor, e sem as perguntas de boas-vindas (importar, tornar padrão, conta, tema), pelo arquivo de políticas oficial /etc/firefox/policies/policies.json; a pessoa ainda pode trocar o idioma. O aviso dos termos de uso da Mozilla fica: a política SkipTermsOfUse gravaria um "aceito" que a pessoa não deu. Antes de publicar as ISOs, falta a autorização da Mozilla (trademark-permissions@mozilla.com): a regra de marcas dela só libera sem pedir o Firefox sem nenhuma mudança de configuração, na versão mais nova e de graça.
 - Atualizações e troca de versão só pelo Discover.
 - Teclados ABNT2 e EUA internacional com teclas mortas. zram, impressoras e Bluetooth ativos.
 
@@ -34,7 +35,7 @@ Visual
 - As frases do instalador citam a área de trabalho (Alpendre OS KDE Plasma), não a base; vale para todas as versões (Fernando, 23/12/2026).
 - Global Themes completos Alpendre Claro e Alpendre Escuro, com transparência regulável (efeitos Transparência e Desfoque, painel translúcido).
 - Janelas com cantos arredondados de 16 px, sem borda colorida (decidido em 09/12/2026) e sem sombra visível; botões redondos estilo macOS (Sierra Breeze Enhanced, com o mesmo raio).
-- Janelas maximizadas e lado a lado com espaço em volta, estilo macOS (script do KWin alpendre-espaco-janelas); painel sempre flutuante. Chrome com a barra de título do sistema.
+- Janelas maximizadas e lado a lado com espaço em volta, estilo macOS (script do KWin alpendre-espaco-janelas); painel sempre flutuante. Brave e Chrome com a barra de título do sistema.
 - Botão Iniciar com a porta do Alpendre.
 - Ícones (decidido em 29/12/2026): só os do Alpendre na lista: Porta, Porta Suave e Arco, claros e escuros. O elementary-xfce fica instalado, fora da lista, porque completa os nossos; o Breeze (trocado pelo alpendre-sem-breeze), Papirus, Kora e Colloid saíram. Cursores (30/12/2026): só os do Alpendre; Bibata e DMZ saíram, e o Breeze vem com o KDE, fora da lista. Nada de temas de outros ambientes além desses.
 - Papéis de parede do Alpendre Debian junto com os do KDE. App de boas-vindas no primeiro login.

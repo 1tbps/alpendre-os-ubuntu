@@ -15,13 +15,13 @@
 #   opcionais listar            os que servem para este computador, para a tela do instalador do Pop e do
 #                               Mint: ID, nome, descrição e "sim" se já vem instalado, separados por tab
 #
-# IDs: nvidia fontes-ms corporativo onlyoffice anydesk thincast steam epic jogos terminal rede dev digitacao etiqueta
+# IDs: nvidia fontes-ms corporativo brave chrome onlyoffice anydesk thincast steam epic jogos terminal rede dev digitacao etiqueta
 # Um ID pode vir com só parte dos pacotes do grupo: "terminal:git,htop".
 PEND=/var/lib/alpendre/opcionais-pendentes
 # Cópia dos pacotes do Alpendre que já vêm no sistema: se a pessoa desmarcou na instalação,
 # dá para instalar de novo depois, mesmo sem internet.
 LOCAL=/var/lib/alpendre/pacotes
-TODOS="nvidia fontes-ms corporativo onlyoffice anydesk thincast steam epic jogos terminal rede dev digitacao etiqueta"
+TODOS="nvidia fontes-ms corporativo brave chrome onlyoffice anydesk thincast steam epic jogos terminal rede dev digitacao etiqueta"
 export DEBIAN_FRONTEND=noninteractive
 
 # apt-get que também escreve o andamento na saída (linhas "dlstatus:" e "pmstatus:"),
@@ -76,7 +76,8 @@ ramo_steam() {
 nome() {
   case "${1%%:*}" in
     nvidia) echo "Driver da NVIDIA" ;; fontes-ms) echo "Fontes da Microsoft" ;;
-    corporativo) echo "Corporativo" ;; onlyoffice) echo "OnlyOffice" ;; anydesk) echo "AnyDesk" ;;
+    corporativo) echo "Corporativo" ;; brave) echo "Brave" ;; chrome) echo "Google Chrome" ;;
+    onlyoffice) echo "OnlyOffice" ;; anydesk) echo "AnyDesk" ;;
     thincast) echo "Thincast" ;;
     steam) echo "Steam" ;; epic) echo "Epic Games" ;; jogos) echo "Ferramentas de jogos" ;;
     terminal) echo "Ferramentas de terminal" ;; rede) echo "Ferramentas de rede" ;;
@@ -90,6 +91,8 @@ descricao() {
     nvidia) echo "Driver recomendado para a placa de vídeo NVIDIA" ;;
     fontes-ms) echo "Arial, Times New Roman, Verdana e outras" ;;
     corporativo) echo "Entrar no domínio, Pasta do scanner e VPN SSTP" ;;
+    brave) echo "Navegador que bloqueia anúncios, baixado direto do Brave" ;;
+    chrome) echo "Navegador do Google, baixado direto do Google" ;;
     onlyoffice) echo "Textos, planilhas e apresentações compatíveis com o Office" ;;
     anydesk) echo "Acesso remoto AnyDesk" ;;
     thincast) echo "Área de Trabalho Remota do Windows (RDP) mais completa e fluida" ;;
@@ -117,6 +120,8 @@ pacotes() {  # pacotes do grupo (os mesmos da tela do instalador)
     dev) echo python3-pip nodejs npm build-essential ;;
     fontes-ms) echo ttf-mscorefonts-installer ;;
     corporativo) echo alpendre-corporativo ;;
+    brave) echo brave-browser ;;
+    chrome) echo google-chrome-stable ;;
     onlyoffice) echo onlyoffice-desktopeditors ;;
     anydesk) echo anydesk ;;
     epic) echo epic-games-launcher ;;
@@ -192,20 +197,20 @@ internet() {
   return 1
 }
 
-repo() {  # repo NOME CHAVE-URL IMPRESSAO-DIGITAL LINHAS-DO-SOURCES
+repo() {  # repo NOME CHAVE-URL "IMPRESSAO-DIGITAL..." LINHAS-DO-SOURCES
   # A chave só é aceita se for a esperada (impressão digital conferida): se o site for
   # trocado, o repositório não entra no sistema.
   t=$(mktemp) || return 1
   if ! wget -q -T 20 -O "$t" "$2" || ! chave_confere "$t" "$3"; then
     echo "chave de $1 não confere com a esperada ($3)" >&2; rm -f "$t"; return 1
   fi
-  install -m 644 "$t" "/usr/share/keyrings/$1.asc"; rm -f "$t"
+  install -m 644 "$t" "$(printf '%b' "$4" | sed -n 's/^Signed-By: //p')"; rm -f "$t"
   printf '%b' "$4" > "/etc/apt/sources.list.d/$1.sources"
 }
 
-chave_confere() {  # chave_confere ARQUIVO IMPRESSAO-DIGITAL: a chave do arquivo é só a esperada
-  f=$(gpg --show-keys --with-colons "$1" 2>/dev/null | awk -F: '/^pub/ { p = 1 } /^fpr/ && p { print $10; p = 0 }')
-  [ "$f" = "$2" ]
+chave_confere() {  # chave_confere ARQUIVO "IMPRESSAO-DIGITAL...": o arquivo tem só as chaves esperadas
+  f=$(gpg --show-keys --with-colons "$1" 2>/dev/null | awk -F: '/^pub/ { p = 1 } /^fpr/ && p { print $10; p = 0 }' | sort)
+  [ -n "$f" ] && [ "$f" = "$(printf '%s\n' $2 | sort)" ]
 }
 
 um() {  # instala um opcional; 0 = deu certo
@@ -216,6 +221,15 @@ um() {  # instala um opcional; 0 = deu certo
     fontes-ms)   echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | debconf-set-selections
                  apt_progresso install -y ttf-mscorefonts-installer ;;
     corporativo) do_alpendre alpendre-corporativo ;;
+    # Brave e Chrome não vêm na ISO nem no repositório do Alpendre (os termos do Google não deixam
+    # distribuir o Chrome): saem sempre do repositório oficial de cada um. O pacote do Chrome troca este .sources pelo próprio, no mesmo lugar.
+    brave)       repo brave-browser-release https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg \
+                   "DBF1A116C220B8C7164F98230686B78420038257 47D32A74E9A9E013A4B4926C68D513D36A73CD96 B2A3DCA350E67256740DF904DE4EC67BE4B0DCA0" \
+                   'Types: deb\nURIs: https://brave-browser-apt-release.s3.brave.com/\nSuites: stable\nComponents: main\nArchitectures: amd64\nSigned-By: /usr/share/keyrings/brave-browser-archive-keyring.gpg\n' \
+                 && apt_progresso update && apt_progresso install -y brave-browser ;;
+    chrome)      repo google-chrome https://dl.google.com/linux/linux_signing_key.pub EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796 \
+                   'Types: deb\nURIs: https://dl.google.com/linux/chrome/deb/\nSuites: stable\nComponents: main\nArchitectures: amd64\nSigned-By: /usr/share/keyrings/google-chrome.asc\n' \
+                 && apt_progresso update && apt_progresso install -y google-chrome-stable ;;
     onlyoffice)  repo onlyoffice https://download.onlyoffice.com/GPG-KEY-ONLYOFFICE E09CA29F6E178040EF22B4098320CA65CB2DE8E5 \
                    'Types: deb\nURIs: https://download.onlyoffice.com/repo/debian\nSuites: squeeze\nComponents: main\nSigned-By: /usr/share/keyrings/onlyoffice.asc\n' \
                  && apt_progresso update && apt_progresso install -y onlyoffice-desktopeditors ;;
