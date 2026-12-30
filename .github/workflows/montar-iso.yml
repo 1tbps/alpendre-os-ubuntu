@@ -12,6 +12,10 @@ on:
         default: kde
         type: choice
         options: [ kde ]
+      sourceforge:
+        description: "Enviar também ao SourceForge (público na hora)"
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -110,6 +114,23 @@ jobs:
           gh release delete "$tag" --cleanup-tag -y -R "$GITHUB_REPOSITORY" 2>/dev/null || true
           gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "$titulo" --notes-file notas.md "$ISO".parte* "$ISO.sha256" build.log
+
+      - name: Script de envio ao SourceForge
+        if: inputs.sourceforge
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: 1tbps/alpendre-componentes
+          path: componentes
+
+      # A ISO vai inteira. Segredo: SOURCEFORGE_CHAVE (metade privada da chave SSH; a pública está na conta do SourceForge)
+      - name: Enviar ao SourceForge
+        if: inputs.sourceforge
+        env:
+          SOURCEFORGE_CHAVE: ${{ secrets.SOURCEFORGE_CHAVE }}
+        run: |
+          . config/alpendre.env
+          componentes/scripts/enviar-sourceforge.sh enviar "Ubuntu/${ALPENDRE_VERSION//\~/-}" \
+            "/mnt/alpendre/isos/$ISO" "/mnt/alpendre/isos/$ISO.sha256"
 
       - name: Guardar o registro se falhar
         if: failure()
