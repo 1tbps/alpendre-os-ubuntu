@@ -18,7 +18,7 @@ Sistema
 - Wayland padrão; sessão X11 instalada enquanto o KDE oferecer (a 26.10 é a última com X11).
 - Acesso remoto: xrdp na sessão X11 (aceita usuários do domínio) e RustDesk/AnyDesk para acesso sem ninguém; o KRDP vem instalado e substitui o xrdp quando a base tiver Plasma 6.9 + Plasma Login Manager com login remoto (bugs KDE 481912 e 527191).
 - BTRFS (@ e @home) com Timeshift; snapshot automático antes de atualizações apt; frequência definida pelo usuário.
-- Sem Snap. Flatpak + Flathub de fábrica. Navegadores em .deb: Brave (padrão, repositório oficial do Brave; no lugar do Google Chrome desde 30/12/2026, porque os termos do Google não deixam distribuí-lo na ISO) e Firefox (repositório oficial da Mozilla). Flatpak não por causa do token do certificado. Editor só o Sublime Text.
+- Sem Snap. Flatpak + Flathub de fábrica. Navegadores em .deb: Brave (padrão, repositório oficial do Brave; no lugar do Google Chrome desde 30/12/2026, porque os termos do Google não deixam distribuí-lo na ISO; o Chrome ficou nos "Programas opcionais", baixado direto do Google) e Firefox (repositório oficial da Mozilla). Flatpak não por causa do token do certificado. Editor só o Sublime Text.
 - Atualizações e troca de versão só pelo Discover.
 - Teclados ABNT2 e EUA internacional com teclas mortas. zram, impressoras e Bluetooth ativos.
 
