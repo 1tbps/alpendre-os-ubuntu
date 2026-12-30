@@ -59,3 +59,12 @@ opções do `.github/workflows/montar-iso.yml`. A ISO sai como `alpendre-os-<ver
 **Run workflow**. Uns 40 minutos depois a ISO aparece em **Releases**, dividida em partes de
 até 1,9 GB (as instruções para juntar estão na própria Release). Mesclar mudanças no ramo
 `main` não monta ISO: ela só é montada quando você manda.
+
+## Licença
+
+Alpendre OS Project, 2026. O que foi feito para o Alpendre OS neste repositório é software livre, sob a
+[GNU GPL versão 3](LICENSE) ou, se preferir, qualquer versão posterior: qualquer pessoa pode usar,
+estudar, modificar e distribuir; quem distribuir uma versão modificada mantém o código aberto.
+
+Os programas de terceiros que a ISO instala, e as partes de outros projetos usadas aqui, continuam com a
+licença de cada um.
