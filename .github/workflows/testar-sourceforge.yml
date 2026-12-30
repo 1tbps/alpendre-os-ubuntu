@@ -1,0 +1,22 @@
+# Confere se este repositório consegue entrar no SourceForge. Só lista a pasta: não envia nem apaga nada.
+# Para rodar: aba Actions > Testar SourceForge > Run workflow.
+name: Testar SourceForge
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: 1tbps/alpendre-componentes
+      - name: Entrar e listar
+        env:
+          SOURCEFORGE_CHAVE: ${{ secrets.SOURCEFORGE_CHAVE }}
+        run: scripts/enviar-sourceforge.sh testar
