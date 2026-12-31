@@ -2,7 +2,7 @@
 // hotspot Wi-Fi e mexe nas próprias conexões sem senha de administrador.
 // Mudar as conexões de todos os usuários (DNS, proxy, VPN de todo mundo) fica só para quem
 // administra o computador (grupos sudo e netdev); os outros recebem o pedido de senha.
-// Não vale para sessões remotas (xrdp, SSH).
+// Não vale para sessões remotas (SSH).
 polkit.addRule(function(action, subject) {
     if (!(subject.local && subject.active)) {
         return polkit.Result.NOT_HANDLED;
