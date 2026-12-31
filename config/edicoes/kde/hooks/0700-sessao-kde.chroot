@@ -9,6 +9,8 @@ cat > /etc/sddm.conf.d/10-alpendre.conf <<'K'
 [Users]
 RememberLastSession=true
 K
+# OpenCL do Mesa (mesa-opencl-icd): vem desligado, e é esta variável que o liga na Intel e na AMD
+grep -qs '^RUSTICL_ENABLE=' /etc/environment || echo 'RUSTICL_ENABLE=iris,radeonsi' >> /etc/environment
 if [ -f /etc/xrdp/xrdp.ini ]; then
   cat > /etc/xrdp/startwm.sh <<'K'
 #!/bin/sh

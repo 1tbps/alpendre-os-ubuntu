@@ -169,6 +169,9 @@ aha
 pulseaudio-utils
 # Vulkan da placa de vídeo (sem ele não há Vulkan: jogos com Proton/DXVK não rodam)
 mesa-vulkan-drivers
+# OpenCL da placa de vídeo Intel e AMD (sem ele o Centro de informações mostra 0 plataformas); o
+# RUSTICL_ENABLE que o liga está no hook 0700-sessao-kde
+mesa-opencl-icd
 # Data e hora: mapa do seletor de fuso horário
 qml6-module-qtlocation
 qt6-location-plugins
