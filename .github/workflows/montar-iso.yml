@@ -71,7 +71,7 @@ jobs:
           base=${ALPENDRE_VERSION%%~*}; dev=""
           case "$ALPENDRE_VERSION" in *~dev*) dev=" dev ${ALPENDRE_VERSION##*~dev}" ;; esac
           tag="v${ALPENDRE_VERSION//\~/-}-$EDICAO"
-          titulo="Alpendre OS $base $ALPENDRE_CODENAME$dev ($EDICAO_NOME)"
+          titulo="Alpendre OS $ALPENDRE_CODENAME $base$dev ($EDICAO_NOME)"
           cd /mnt/alpendre/isos
           partes_windows=$(ls "$ISO".parte* | paste -sd + | sed 's/+/ + /g')
           cat > notas.md <<N

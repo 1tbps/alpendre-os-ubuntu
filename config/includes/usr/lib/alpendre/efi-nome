@@ -1,5 +1,5 @@
 #!/bin/sh
-# Alpendre OS: nome da entrada de boot na placa-mãe com um nome próprio de cada versão: "Alpendre OS Portal"
+# Alpendre OS: nome da entrada de boot na placa-mãe com um nome próprio de cada versão: "Alpendre OS Fogo"
 # (base Debian) ou "Alpendre OS Deserto" (base Ubuntu). Sem a marca da distribuição de base no nome (30/12/2026).
 # O grub-install grava a entrada como "alpendre" (ou "Alpendre OS") e o BOOTX64.CSV do shim vem com "debian"/"ubuntu".
 # Usa um nome fixo e não o número da versão: a entrada é gravada uma vez só e a versão muda nas atualizações.
@@ -14,7 +14,7 @@ D=/boot/efi/EFI/alpendre
 
 . /etc/os-release
 case "$ID" in
-    debian) V=Portal ;;
+    debian) V=Fogo ;;
     ubuntu) V=Deserto ;;
     *) V= ;;
 esac

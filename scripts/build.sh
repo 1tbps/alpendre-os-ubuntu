@@ -20,8 +20,8 @@ W=${ALPENDRE_WORK:-/alpendre/build}; CH=$W/chroot; IMG=$W/iso; OUT=${ALPENDRE_OU
 NOME="alpendre-os-${ALPENDRE_VERSION//\~/-}-$EDICAO-amd64"
 BASE=${ALPENDRE_VERSION%%~*}; DEV=""
 case "$ALPENDRE_VERSION" in *~dev*) DEV=" dev ${ALPENDRE_VERSION##*~dev}" ;; esac
-NOME_BONITO="Alpendre OS $BASE $ALPENDRE_CODENAME$DEV"        # ex.: Alpendre OS 26.10 Arco dev 1
-ROTULO="Alpendre OS $BASE $ALPENDRE_CODENAME"
+NOME_BONITO="Alpendre OS $ALPENDRE_CODENAME $BASE$DEV"        # ex.: Alpendre OS Deserto 26.10 dev 1
+ROTULO="Alpendre OS $ALPENDRE_CODENAME $BASE"
 
 etapa() { echo; echo "=== $(date +%H:%M:%S) $* ==="; }
 no_chroot() { chroot "$CH" /usr/bin/env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 "$@"; }
@@ -129,7 +129,7 @@ rm -rf "$CH/tmp/alpendre-debs" "$CH/tmp/alpendre-extra"
 etapa "4. Arquivos do Alpendre (depois dos pacotes, para valerem os nossos)"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem copiar o dono: tudo fica do root
 [ -d "$E/includes" ] && cp -r --preserve=mode,timestamps,links "$E/includes/." "$CH/"   # os da edição por cima
-sed -i "s/@VERSION@/$BASE $ALPENDRE_CODENAME$DEV/g" "$CH/etc/calamares/branding/alpendre/branding.desc"
+sed -i "s/@VERSION@/$ALPENDRE_CODENAME $BASE$DEV/g" "$CH/etc/calamares/branding/alpendre/branding.desc"
 # Tradução pt_BR do instalador com as frases do Alpendre ("Bem-vindo ao instalador do...", "Este
 # programa vai fazer algumas perguntas..."), a partir da tradução da mesma versão do Calamares
 # (do Calamares no GitHub: a versão do Ubuntu só muda o empacotamento). Se falhar, a ISO sai
@@ -173,7 +173,7 @@ cp "$shim" "$IMG/EFI/boot/bootx64.efi"
 cp "$CH/usr/lib/shim/mmx64.efi" "$IMG/EFI/boot/mmx64.efi"
 # gcdx64 = GRUB assinado do Ubuntu para CD/pendrive: acha o disco pelo /.disk/info e lê /boot/grub/grub.cfg
 cp "$CH/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$IMG/EFI/boot/grubx64.efi"
-echo "$ROTULO \"${ALPENDRE_CODENAME}\" - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
+echo "$ROTULO - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
 cp -r "$CH/usr/share/grub/unicode.pf2" "$IMG/boot/grub/" 2>/dev/null || true
 # menu do pendrive com o tema do Alpendre (alpendre-grub-tema), o mesmo do menu do sistema instalado; o
 # GRUB assinado já traz o gfxterm, o gfxmenu e os leitores de PNG e JPEG embutidos

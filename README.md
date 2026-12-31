@@ -4,7 +4,7 @@ Distribuição Linux com KDE Plasma puro sobre o Ubuntu, sucessora do Alpendre O
 (repositório `alpendre-os`, a ser renomeado para `alpendre-os-debian`).
 
 - Base: versões semestrais do Ubuntu (hoje 26.10 "Stonking Stingray"), só amd64, Secure Boot ligado.
-- Versão: número do Ubuntu + codinome de portal famoso (26.10 **Arco**). Em desenvolvimento: `26.10~devN`.
+- Nome e versão: Alpendre OS **Deserto** + número do Ubuntu (Deserto 26.10). Em desenvolvimento: `26.10~devN`.
 - KDE Plasma puro, Wayland padrão, BTRFS + Timeshift, sem Snap, Flatpak de fábrica.
 - Atualizações só pelo Discover; pacotes próprios no repositório APT único do Alpendre, `alpendre-os-apt`
   (uma pasta por distribuição).
@@ -16,7 +16,7 @@ As decisões completas estão em [`docs/decisoes.md`](docs/decisoes.md).
 
 ## Telas
 
-Alpendre OS 26.10 Arco, na sessão ao vivo do pendrive (máquina virtual, 1920×1080). O papel de parede
+Alpendre OS Deserto 26.10 (telas de antes da troca do nome, ainda com "Arco"), na sessão ao vivo do pendrive (máquina virtual, 1920×1080). O papel de parede
 muda a cada vez que o pendrive liga.
 
 | | |
@@ -32,7 +32,7 @@ muda a cada vez que o pendrive liga.
 
 | Caminho | Conteúdo |
 |---|---|
-| `config/alpendre.env` | versão, codinome e base do Ubuntu (o único lugar a mudar a cada lançamento) |
+| `config/alpendre.env` | versão, nome e base do Ubuntu (o único lugar a mudar a cada lançamento) |
 | `config/pacotes/` | listas de pacotes comuns a todas as edições: o que instalar e o que remover |
 | `config/includes/etc/apt/` | repositórios do Sublime e Firefox, e bloqueio do Snap |
 | `config/includes/etc/calamares/` | instalador (Calamares), com os opcionais |
