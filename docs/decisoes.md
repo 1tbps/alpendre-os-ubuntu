@@ -15,8 +15,8 @@ Base
 
 Sistema
 - KDE Plasma puro, sem apps de outros ambientes; apps GTK do Alpendre convertidos para Qt/kdialog.
-- Wayland padrão; sessão X11 instalada enquanto o KDE oferecer (a 26.10 é a última com X11).
-- Acesso remoto: xrdp na sessão X11 (aceita usuários do domínio) e RustDesk/AnyDesk para acesso sem ninguém; o KRDP vem instalado e substitui o xrdp quando a base tiver Plasma 6.9 + Plasma Login Manager com login remoto (bugs KDE 481912 e 527191).
+- Só a sessão Wayland; a sessão X11 saiu em 31/12/2026, a pedido do Fernando. O Xorg fica só para a tela de login (SDDM), e o Xwayland para os programas antigos.
+- Acesso remoto: só o KRDP, que mostra a sessão Wayland já aberta (instalado e desligado de fábrica); o xrdp saiu em 31/12/2026, a pedido do Fernando. Entrar sem ninguém logado: RustDesk em estudo, até a base ter Plasma Login Manager com login remoto (bugs KDE 481912 e 527191).
 - BTRFS (@ e @home) com Timeshift; snapshot automático antes de atualizações apt; frequência definida pelo usuário.
 - Sem Snap. Flatpak + Flathub de fábrica. Navegador em .deb: Firefox (repositório oficial da Mozilla), o padrão (desde 30/12/2026; Brave e Google Chrome são "Programas opcionais", baixados direto de cada empresa, porque os termos do Google não deixam distribuir o Chrome na ISO). Flatpak não por causa do token do certificado. Editor só o Sublime Text.
 - SourceForge (30/12/2026): https://sourceforge.net/p/alpendre-os/. O "Montar ISO" só envia para lá se a opção for marcada (vem desmarcada), pela chave SSH do segredo SOURCEFORGE_CHAVE. "Testar SourceForge" confere o acesso sem enviar nada.

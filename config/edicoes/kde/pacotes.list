@@ -1,13 +1,12 @@
 # KDE Plasma mínimo (instalado com --no-install-recommends) e apps KDE escolhidos um a um
 plasma-desktop
 plasma-workspace
-plasma-session-x11
-# a sessão X11 (a do xrdp) sem o KWin do X11 fica sem gerenciador de janelas
-kwin-x11
 sddm
 sddm-theme-breeze
-# teclado e mouse no Xorg, que é onde a tela de login (SDDM) roda. Precisa estar na lista: o xorgxrdp
-# também "fornece" o xorg-driver-input, e com ele o apt deixa este de fora (login sem teclado nem mouse)
+# o Xorg, que é onde a tela de login (SDDM) roda, com teclado e mouse. Ficam na lista para não
+# depender de outro pacote trazer (sem eles, a tela de login não abre ou fica sem teclado e mouse)
+xserver-xorg
+xauth
 xserver-xorg-input-libinput
 kwin-wayland
 plasma-nm
@@ -27,6 +26,7 @@ ark
 gwenview
 kde-spectacle
 plasma-systemmonitor
+# Acesso remoto (Configurações > Área de trabalho remota): mostra a sessão Wayland aberta. Vem desligado
 krdp
 kcalc
 # Pastas da rede Windows (smb://) no Dolphin

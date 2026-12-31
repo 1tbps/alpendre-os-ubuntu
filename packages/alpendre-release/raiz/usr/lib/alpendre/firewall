@@ -5,7 +5,7 @@
 # Sair continua livre: domínio (AD), pastas compartilhadas de outros computadores e imprimir
 # na impressora da rede são conexões que saem, não precisam de porta aberta.
 # IPv6: nada entra (sem regras para ele; o UFW continua bloqueando a entrada pelo IPv6).
-# Fechadas de propósito: 631 (compartilhar impressora deste computador) e 3390 (xrdp).
+# Fechada de propósito: 631 (compartilhar impressora deste computador).
 #
 #   firewall              tira as regras do Alpendre (comentário "Alpendre:") e põe as atuais;
 #                         as regras criadas pelo administrador ficam como estão

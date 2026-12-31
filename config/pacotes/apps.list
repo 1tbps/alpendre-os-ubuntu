@@ -57,11 +57,6 @@ sane-airscan
 # impressoras e scanners USB sem driver (IPP pelo USB) e configurar impressora sem senha de root
 ipp-usb
 cups-pk-helper
-# Acesso remoto pela sessão X11 (ponte até o KRDP sem ninguém logado)
-xrdp
-# sem o xorgxrdp o xrdp aceita a conexão mas não abre a sessão; o pipewire-module-xrdp leva o som
-xorgxrdp
-pipewire-module-xrdp
 # Alpendre Digitação (pacote alpendre-digitacao, do alpendre-componentes): dependências já no sistema
 python3-pyqt6
 python3-pyqt6.qtmultimedia
