@@ -36,6 +36,85 @@ erro_com_detalhes() {  # erro_com_detalhes "texto" "detalhes"
   fi
 }
 
+# Janela com os grupos e setinhas, como a tela "Opcionais" do instalador (o kdialog e o zenity não
+# têm lista com grupos, e a do kdialog nem mostra caixinhas). Recebe as linhas do "opcionais
+# arvore" e escreve as escolhas, uma por linha. Sai com 0 = instalar, 1 = cancelar, 3 = sem PyQt6.
+janela_grupos() {
+  python3 - "$1" "$TITULO" 3>&1 >&2 <<'FIM'
+import os, sys
+try:
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtGui import QGuiApplication, QIcon
+    from PyQt6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QHeaderView, QLabel,
+                                 QTreeWidget, QTreeWidgetItem, QVBoxLayout)
+except ImportError:
+    sys.exit(3)
+CODIGO = Qt.ItemDataRole.UserRole
+MARCADO, VAZIO = Qt.CheckState.Checked, Qt.CheckState.Unchecked
+
+app = QApplication(sys.argv[:1])
+app.setApplicationDisplayName(sys.argv[2])
+QGuiApplication.setDesktopFileName("alpendre-instalar-o-que-faltou")   # ícone na barra de tarefas
+app.setWindowIcon(QIcon.fromTheme("system-software-install"))
+janela = QDialog()
+janela.setWindowTitle(sys.argv[2])
+caixa = QVBoxLayout(janela)
+caixa.addWidget(QLabel("Programas opcionais que ainda não estão neste computador.\nMarque o que quer instalar:",
+                       alignment=Qt.AlignmentFlag.AlignHCenter))
+lista = QTreeWidget()
+lista.setHeaderLabels(["Programa", "Para que serve"])
+lista.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+caixa.addWidget(lista)
+
+grupos, itens = {}, []
+for linha in sys.argv[1].splitlines():
+    grupo, explica, aberto, codigo, nome, descricao, marcado = linha.split("\t")
+    pai = lista
+    if grupo:
+        if grupo not in grupos:
+            g = grupos[grupo] = QTreeWidgetItem(lista, [grupo, explica])
+            g.setFlags(g.flags() | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsAutoTristate)
+            g.setCheckState(0, VAZIO)
+            g.setExpanded(aberto == "sim")
+        pai = grupos[grupo]
+    i = QTreeWidgetItem(pai, [nome, descricao])
+    i.setFlags(i.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+    i.setToolTip(1, descricao)
+    i.setData(0, CODIGO, codigo)
+    i.setCheckState(0, MARCADO if marcado == "sim" else VAZIO)
+    if grupo and marcado == "sim":
+        pai.setExpanded(True)
+    itens.append(i)
+
+botoes = QDialogButtonBox()
+instalar = botoes.addButton("Instalar", QDialogButtonBox.ButtonRole.AcceptRole)
+instalar.setIcon(QIcon.fromTheme("dialog-ok-apply"))
+cancelar = botoes.addButton("Cancelar", QDialogButtonBox.ButtonRole.RejectRole)
+cancelar.setIcon(QIcon.fromTheme("dialog-cancel"))
+instalar.setDefault(True)
+botoes.accepted.connect(janela.accept)
+botoes.rejected.connect(janela.reject)
+caixa.addWidget(botoes)
+
+def escolhidos():
+    return [i.data(0, CODIGO) for i in itens if i.checkState(0) == MARCADO]
+
+def atualizar(*_):
+    instalar.setEnabled(bool(escolhidos()))
+
+lista.itemChanged.connect(atualizar)
+atualizar()
+janela.resize(820, 620)
+if janela.exec() != QDialog.DialogCode.Accepted:
+    sys.exit(1)
+juntos = {}   # "terminal:git" e "terminal:htop" viram um passo só, "terminal:git,htop"
+for codigo in escolhidos():
+    grupo, _, programa = codigo.partition(":")
+    juntos.setdefault(grupo, []).append(programa)
+os.write(3, "".join(g + (":" + ",".join(p) if p[0] else "") + "\n" for g, p in juntos.items()).encode())
+FIM
+}
+
 lista_bonita() { l=""; for i; do l="$l\n  • $($OP nome "$i")"; done; printf "$l"; }
 
 instalar() {  # instalar ID...
@@ -51,6 +130,10 @@ instalar() {  # instalar ID...
   pid=$!
   progresso "$log" "$pid"
   if wait "$pid"; then
+    # o grupo libvirt só vale na próxima entrada na sessão
+    case " $* " in *" virt "*) lista="$lista
+
+Para usar as máquinas virtuais, saia da sessão e entre de novo." ;; esac
     mensagem "$(printf "Pronto! Instalado:%s" "$lista")"
   else
     faltam=""; for i; do $OP instalado "$i" || faltam="$faltam $i"; done
@@ -138,6 +221,16 @@ faltando=$($OP faltando)
 if [ -z "$faltando" ]; then
   mensagem "Todos os programas opcionais do Alpendre OS já estão instalados."
   exit 0
+fi
+
+# No KDE, a janela com os grupos; sem o PyQt6, segue para a lista simples do kdialog
+if [ "$JANELAS" = kdialog ]; then
+  escolha=$(janela_grupos "$($OP arvore)")
+  case $? in
+    0) instalar $escolha; exit 0 ;;
+    3) ;;
+    *) exit 0 ;;
+  esac
 fi
 
 # Lista com caixas de marcar: os pendentes da instalação já vêm marcados

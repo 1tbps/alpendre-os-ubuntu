@@ -16,13 +16,16 @@
 #   opcionais listar            os que servem para este computador, para a tela do instalador do Pop e do
 #                               Mint: ID, nome, descrição e "sim" se já vem instalado, separados por tab
 #
-# IDs: nvidia fontes-ms corporativo brave chrome onlyoffice anydesk thincast steam epic jogos terminal rede dev digitacao etiqueta
+#   opcionais arvore            os que faltam, em grupos, para a janela do "Programas opcionais": grupo, explicação
+#                               do grupo, aberto (sim/nao), ID, nome, descrição e "sim" se ficou pendente, separados por tab
+#
+# IDs: nvidia fontes-ms corporativo brave chrome onlyoffice anydesk thincast virt steam epic jogos terminal rede dev digitacao etiqueta
 # Um ID pode vir com só parte dos pacotes do grupo: "terminal:git,htop".
 PEND=/var/lib/alpendre/opcionais-pendentes
 # Cópia dos pacotes do Alpendre que já vêm no sistema: se a pessoa desmarcou na instalação,
 # dá para instalar de novo depois, mesmo sem internet.
 LOCAL=/var/lib/alpendre/pacotes
-TODOS="nvidia fontes-ms corporativo brave chrome onlyoffice anydesk thincast steam epic jogos terminal rede dev digitacao etiqueta"
+TODOS="nvidia fontes-ms corporativo brave chrome onlyoffice anydesk thincast virt steam epic jogos terminal rede dev digitacao etiqueta"
 export DEBIAN_FRONTEND=noninteractive
 
 # apt-get que também escreve o andamento na saída (linhas "dlstatus:" e "pmstatus:"),
@@ -75,11 +78,16 @@ ramo_steam() {
 }
 
 nome() {
+  # só parte do grupo ("terminal:git,htop"): o nome de cada programa
+  case "$1" in *:*)
+    l=""; for p in $(echo "${1#*:}" | tr ',' ' '); do l="$l${l:+, }$(item_nome "$p")"; done
+    echo "$l"; return ;;
+  esac
   case "${1%%:*}" in
     nvidia) echo "Driver da NVIDIA" ;; fontes-ms) echo "Fontes da Microsoft" ;;
     corporativo) echo "Corporativo" ;; brave) echo "Brave" ;; chrome) echo "Google Chrome" ;;
     onlyoffice) echo "OnlyOffice" ;; anydesk) echo "AnyDesk" ;;
-    thincast) echo "Thincast" ;;
+    thincast) echo "Thincast" ;; virt) echo "Máquinas virtuais" ;;
     steam) echo "Steam" ;; epic) echo "Epic Games" ;; jogos) echo "Ferramentas de jogos" ;;
     terminal) echo "Ferramentas de terminal" ;; rede) echo "Ferramentas de rede" ;;
     dev) echo "Desenvolvimento" ;; digitacao) echo "Alpendre Digitação" ;;
@@ -97,6 +105,7 @@ descricao() {
     onlyoffice) echo "Textos, planilhas e apresentações compatíveis com o Office" ;;
     anydesk) echo "Acesso remoto AnyDesk" ;;
     thincast) echo "Área de Trabalho Remota do Windows (RDP) mais completa e fluida" ;;
+    virt) echo "virt-manager: rodar outros sistemas dentro deste computador" ;;
     steam) echo "Loja e jogos da Steam, com o Proton para jogos de Windows" ;;
     epic) echo "Loja e jogos da Epic Games (cliente oficial para Linux, versão prévia)" ;;
     jogos) echo "GameMode, MangoHud (FPS na tela) e ProtonUp-Qt" ;;
@@ -105,6 +114,36 @@ descricao() {
     dev) echo "Python (pip), Node.js e compiladores" ;;
     digitacao) echo "Curso de digitação com lições e jogos" ;;
     etiqueta) echo "Nome do computador, IP e patrimônio no canto da tela" ;;
+  esac
+}
+
+item_nome() {  # nome bonito de um programa de dentro do grupo
+  case "$1" in
+    entrar-dominio) echo "Entrar no domínio" ;; pasta-scanner) echo "Pasta do scanner" ;;
+    vpn-sstp) echo "VPN SSTP" ;; vpn-pptp) echo "VPN PPTP" ;;
+    gamemode) echo "GameMode" ;; mangohud) echo "MangoHud" ;; protonup-qt) echo "ProtonUp-Qt" ;;
+    *) echo "$1" ;;
+  esac
+}
+
+item_descricao() {
+  case "$1" in
+    entrar-dominio) echo "Usar as contas da rede Windows (Active Directory)" ;;
+    pasta-scanner) echo "Pasta compartilhada para a impressora gravar as digitalizações" ;;
+    vpn-sstp) echo "Conectar à rede da empresa por SSTP" ;;
+    vpn-pptp) echo "Conectar à rede da empresa por PPTP (mais antiga)" ;;
+    gamemode) echo "Mais desempenho enquanto o jogo roda" ;;
+    mangohud) echo "FPS, CPU e GPU na tela durante o jogo" ;;
+    protonup-qt) echo "Instala outras versões do Proton (GE-Proton)" ;;
+    git) echo "Controle de versões" ;; curl) echo "Baixar pela linha de comando" ;;
+    htop) echo "Monitor de processos" ;; tmux) echo "Várias janelas no terminal" ;;
+    vim) echo "Editor de texto no terminal" ;; fzf) echo "Busca interativa" ;;
+    ripgrep) echo "Busca rápida em arquivos" ;; bat) echo "cat com cores" ;;
+    nmap) echo "Varredura de rede" ;; tcpdump) echo "Captura de pacotes" ;;
+    traceroute) echo "Caminho até um endereço" ;; bind9-dnsutils) echo "dig e nslookup" ;;
+    whois) echo "Dono de um domínio" ;; python3-pip) echo "Instalador de pacotes do Python" ;;
+    nodejs) echo "Node.js" ;; npm) echo "Instalador de pacotes do Node.js" ;;
+    build-essential) echo "Compiladores C/C++ e make" ;;
   esac
 }
 
@@ -126,6 +165,7 @@ pacotes() {  # pacotes do grupo (os mesmos da tela do instalador)
     onlyoffice) echo onlyoffice-desktopeditors ;;
     anydesk) echo anydesk ;;
     epic) echo epic-games-launcher ;;
+    virt) echo virt-manager ;;
     digitacao) echo alpendre-digitacao ;;
     # no KDE a etiqueta é o widget do Plasma (só o alpendre-etiqueta); no COSMIC quem mostra é o conky
     etiqueta) if tem cosmic-session; then echo alpendre-etiqueta conky-std; else echo alpendre-etiqueta; fi ;;
@@ -144,7 +184,19 @@ so_valido() {  # so_valido ID PACOTE...
 
 tem_nvidia() { grep -qs 0x10de /sys/bus/pci/devices/*/vendor; }   # 10de = NVIDIA
 
+item_tem() {  # item_tem ID PROGRAMA: o programa de dentro do grupo está instalado?
+  case "$1:$2" in
+    corporativo:*) corp_tem "$2" ;;
+    jogos:protonup-qt) tem_flatpak net.davidotek.pupgui2 ;;
+    *) tem "$2" ;;
+  esac
+}
+
 instalado() {
+  case "$1" in *:*)   # só parte do grupo
+    for c in $(echo "${1#*:}" | tr ',' ' '); do item_tem "${1%%:*}" "$c" || return 1; done
+    return 0 ;;
+  esac
   case "${1%%:*}" in
     nvidia) dpkg-query -W -f='${Package} ${Status}\n' 'nvidia-driver-*' 2>/dev/null | grep -q 'install ok installed' ;;
     steam)  tem_flatpak com.valvesoftware.Steam && tem steam-devices ;;
@@ -172,13 +224,55 @@ listar() {
   done
 }
 
+pendentes() {  # os que ainda faltam: o que já foi instalado por outro caminho não é lembrado
+  [ -f "$PEND" ] || return 0
+  grep -v '^\s*$' "$PEND" | while read -r i; do instalado "$i" </dev/null || echo "$i"; done
+}
+
+# Os mesmos grupos da tela "Opcionais" do instalador (netinstall.conf). Os que têm programas
+# dentro (Corporativo, jogos, terminal...) mostram só os que faltam.
+arvore() {
+  pend=$(pendentes)
+  galho "" "" sim digitacao nvidia etiqueta virt
+  galho "Corporativo" "Rede de empresa" sim corporativo
+  galho "Navegadores" "O Firefox já vem no sistema" sim brave chrome
+  galho "Escritório" "Documentos compatíveis com o Microsoft Office" sim onlyoffice fontes-ms
+  galho "Acesso remoto" "Usar outro computador a distância" sim anydesk thincast
+  galho "Jogos" "Lojas de jogos e ferramentas para jogar" sim steam epic jogos
+  galho "$(nome terminal)" "$(descricao terminal)" nao terminal
+  galho "$(nome rede)" "$(descricao rede)" nao rede
+  galho "$(nome dev)" "$(descricao dev)" nao dev
+}
+
+galho() {  # galho GRUPO EXPLICAÇÃO ABERTO ID...
+  g=$1; e=$2; a=$3; shift 3
+  for i; do
+    [ "$i" = nvidia ] && ! tem_nvidia && continue
+    case "$i" in
+      corporativo|jogos|terminal|rede|dev)
+        for c in $(pacotes "$i"); do
+          item_tem "$i" "$c" && continue
+          m=nao
+          for q in $pend; do
+            case "$q" in "$i") m=sim ;; "$i":*) case ",${q#*:}," in *",$c,"*) m=sim ;; esac ;; esac
+          done
+          printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$g" "$e" "$a" "$i:$c" "$(item_nome "$c")" "$(item_descricao "$c")" $m
+        done ;;
+      *)
+        instalado "$i" && continue
+        m=nao; for q in $pend; do [ "$q" = "$i" ] && m=sim; done
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$g" "$e" "$a" "$i" "$(nome "$i")" "$(descricao "$i")" $m ;;
+    esac
+  done
+}
+
 local_deb() { ls "$LOCAL"/"$1"_*.deb 2>/dev/null | tail -n 1; }
 
-do_alpendre() {  # pacote do Alpendre: da cópia guardada no sistema ou do repositório
+do_alpendre() {  # pacote do Alpendre (e opções do apt): da cópia guardada no sistema ou do repositório
   tem "$1" && return 0
   d=$(local_deb "$1")
-  if [ -n "$d" ] && apt_progresso install -y "$d"; then return 0; fi
-  apt_progresso install -y "$1"
+  if [ -n "$d" ] && apt_progresso install -y $2 "$d"; then return 0; fi
+  apt_progresso install -y $2 "$1"
 }
 
 # Itens do Corporativo. "Entrar no domínio" e "Pasta do scanner" são do mesmo pacote e ficam
@@ -200,8 +294,12 @@ corp_por() {
     vpn-sstp) s=""; apt-cache show network-manager-sstp >/dev/null 2>&1 && s=network-manager-sstp
               apt_progresso install -y sstp-client $s ;;
     vpn-pptp) apt_progresso install -y network-manager-pptp ;;
-    *) dpkg-divert --quiet --package alpendre-release --rename --remove "$(corp_menu "$1")"
-       do_alpendre alpendre-corporativo ;;
+    *) if ! tem alpendre-corporativo; then   # o pacote traz os dois: o outro só aparece se for pedido
+         case "$1" in entrar-dominio) o=pasta-scanner ;; *) o=entrar-dominio ;; esac
+         m=$(corp_menu "$o"); dpkg-divert --quiet --package alpendre-release --divert "$m.tirado" --rename --add "$m"
+       fi
+       dpkg-divert --quiet --package alpendre-release --rename --remove "$(corp_menu "$1")"
+       do_alpendre alpendre-corporativo --no-install-recommends ;;   # as VPNs têm a sua própria caixinha
   esac
 }
 
@@ -224,8 +322,14 @@ precisa_internet() {
   for i; do
     case "${i%%:*}" in
       digitacao) [ -n "$(local_deb alpendre-digitacao)" ] || return 0 ;;
-      corporativo) corp_tem vpn-sstp && corp_tem vpn-pptp || return 0
-                   tem alpendre-corporativo || [ -n "$(local_deb alpendre-corporativo)" ] || return 0 ;;
+      corporativo)
+        c=$(pacotes corporativo); case "$i" in *:*) c=$(echo "${i#*:}" | tr ',' ' ') ;; esac
+        for c in $c; do
+          case "$c" in
+            vpn-*) corp_tem "$c" || return 0 ;;
+            *) tem alpendre-corporativo || [ -n "$(local_deb alpendre-corporativo)" ] || return 0 ;;
+          esac
+        done ;;
       *) return 0 ;;
     esac
   done
@@ -255,6 +359,30 @@ chave_confere() {  # chave_confere ARQUIVO "IMPRESSAO-DIGITAL...": o arquivo tem
   [ -n "$f" ] && [ "$f" = "$(printf '%s\n' $2 | sort)" ]
 }
 
+virt() {  # virt-manager pronto para usar, sem precisar de comando nenhum depois
+  # O open-iscsi vem junto só por recomendação (discos iSCSI de servidor) e segura a tela de login
+  # até a rede subir. Fica de fora, a não ser que o computador já o use.
+  sem=open-iscsi-; tem open-iscsi && sem=
+  apt_progresso install -y virt-manager libvirt-daemon-system $sem || return 1
+  # usar sem senha a cada vez: quem pediu (menu) ou os administradores do computador (instalador)
+  if [ -n "${PKEXEC_UID:-}" ]; then u=$(id -nu "$PKEXEC_UID")
+  else u=$(getent group sudo | cut -d: -f4 | tr ',' ' '); fi
+  for n in $u; do adduser --quiet "$n" libvirt || true; done
+  # a rede das máquinas virtuais liga sozinha
+  d=/etc/libvirt/qemu/networks
+  if [ -f $d/default.xml ]; then mkdir -p $d/autostart; ln -sfn $d/default.xml $d/autostart/default.xml; fi
+  if [ -d /run/systemd/system ]; then
+    systemctl restart libvirtd.service 2>/dev/null || true
+    virsh -c qemu:///system net-start default >/dev/null 2>&1 || true
+  fi
+  # o firewall (UFW) barra o DNS e a internet das máquinas virtuais; o DHCP já é liberado
+  if command -v ufw >/dev/null; then
+    ufw allow in on virbr0 to any port 53 comment 'Máquinas virtuais (DNS)' || true
+    ufw route allow in on virbr0 comment 'Máquinas virtuais (internet)' || true
+  fi
+  return 0
+}
+
 um() {  # instala um opcional; 0 = deu certo
   id=${1%%:*}; so=""; case "$1" in *:*) so=$(echo "${1#*:}" | tr ',' ' ') ;; esac
   if [ -n "$so" ]; then (set -f; so_valido "$id" $so) || return 1; fi
@@ -280,6 +408,7 @@ um() {  # instala um opcional; 0 = deu certo
                    'Types: deb\nURIs: http://deb.anydesk.com/\nSuites: all\nComponents: main\nSigned-By: /usr/share/keyrings/anydesk.asc\n' \
                  && apt_progresso update && apt_progresso install -y anydesk ;;
     thincast)    flatpak_progresso com.thincast.client ;;   # do Flathub, como a Steam
+    virt)        virt ;;
     terminal)    apt_progresso install -y ${so:-git curl htop tmux vim fzf ripgrep bat} ;;
     rede)        apt_progresso install -y ${so:-nmap tcpdump traceroute bind9-dnsutils whois} ;;
     dev)         apt_progresso install -y ${so:-python3-pip nodejs npm build-essential} ;;
@@ -309,7 +438,8 @@ case "$acao" in
   internet)  internet ;;
   nome)      nome "$1" ;;
   descricao) descricao "$1" ;;
-  pendentes) [ -f "$PEND" ] && grep -v '^\s*$' "$PEND" || true ;;
+  pendentes) pendentes ;;
+  arvore)    arvore ;;
   faltando)  faltando ;;
   listar)    listar ;;
   instalado) instalado "$1" ;;
@@ -339,5 +469,5 @@ case "$acao" in
       if um "$i"; then tirar "$i"; else anotar "$i"; falhou=1; echo "Falhou: $(nome "$i")" >&2; fi
     done
     exit $falhou ;;
-  *) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
