@@ -27,9 +27,20 @@ URL=trash:/
 D
   chmod +x "$dir/lixeira.desktop"
 }
+primeiro_nome() { # do nome completo da conta; sem nome completo, o login
+  completo=$(getent passwd "$(id -un)" | cut -d: -f5)
+  resto=${completo#*,}
+  case "$resto" in
+    " "[!0-9\ ,]*) [ "$resto" = "$completo" ] || completo=$resto ;; # "Sobrenome, Nome", comum no AD
+  esac
+  read -r nome _ <<N
+${completo%%,*}
+N
+  echo "${nome:-$(id -un)}"
+}
 link este-computador "Este computador" computer "remote:/"
 lixeira
-link pasta-pessoal "$(id -un)" user-home "file://$HOME"
+link pasta-pessoal "$(primeiro_nome)" user-home "file://$HOME"
 for app in firefox brave-browser google-chrome; do
   [ -f "/usr/share/applications/$app.desktop" ] && cp "/usr/share/applications/$app.desktop" "$dir/" && chmod +x "$dir/$app.desktop"
 done
