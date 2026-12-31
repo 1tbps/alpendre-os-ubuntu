@@ -72,8 +72,7 @@ tem_flatpak() {  # tem_flatpak REF...: 0 se todos estão instalados (REF pode te
 
 # Ramo do runtime da Steam (ex.: 26.08): a camada do MangoHud precisa ser do mesmo ramo
 ramo_steam() {
-  r=$(flatpak info --system --show-runtime com.valvesoftware.Steam 2>/dev/null) \
-    || r=$(flatpak remote-info --system flathub com.valvesoftware.Steam 2>/dev/null | awk '/Runtime:/ { print $2 }')
+  r=$(flatpak info --system --show-runtime com.valvesoftware.Steam 2>/dev/null)
   echo "${r##*/}"
 }
 
@@ -199,7 +198,8 @@ instalado() {
   esac
   case "${1%%:*}" in
     nvidia) dpkg-query -W -f='${Package} ${Status}\n' 'nvidia-driver-*' 2>/dev/null | grep -q 'install ok installed' ;;
-    steam)  tem_flatpak com.valvesoftware.Steam && tem steam-devices ;;
+    # quem já tem a Steam em Flatpak (era assim até 31/12/2026) continua com ela
+    steam)  tem steam-installer || tem_flatpak com.valvesoftware.Steam ;;
     thincast) tem_flatpak com.thincast.client ;;
     jogos)  tem gamemode mangohud && tem_flatpak net.davidotek.pupgui2 ;;
     corporativo) for c in $(pacotes corporativo); do corp_tem "$c" || return 1; done ;;
@@ -383,11 +383,27 @@ virt() {  # virt-manager pronto para usar, sem precisar de comando nenhum depois
   return 0
 }
 
+steam() {  # a Steam do repositório da distribuição (.deb), que usa bibliotecas de 32 bits
+  if ! dpkg --print-foreign-architectures | grep -qx i386; then
+    dpkg --add-architecture i386 && apt_progresso update || return 1
+  fi
+  apt_progresso install -y steam-installer steam-devices && nvidia_32
+}
+
+nvidia_32() {  # com driver da NVIDIA e Steam em .deb, os jogos precisam também do driver de 32 bits
+  tem steam-installer || return 0
+  for p in $(dpkg-query -W -f='${Package} ${Architecture} ${Status}\n' 'nvidia-driver-libs' 'libnvidia-gl-*' 2>/dev/null \
+      | awk '$2 == "amd64" && $NF == "installed" { print $1 }'); do
+    apt-cache show "$p:i386" >/dev/null 2>&1 && { apt_progresso install -y "$p:i386" || return 1; }
+  done
+  return 0
+}
+
 um() {  # instala um opcional; 0 = deu certo
   id=${1%%:*}; so=""; case "$1" in *:*) so=$(echo "${1#*:}" | tr ',' ' ') ;; esac
   if [ -n "$so" ]; then (set -f; so_valido "$id" $so) || return 1; fi
   case "$id" in
-    nvidia)      apt_progresso install -y ubuntu-drivers-common && ubuntu-drivers install ;;
+    nvidia)      apt_progresso install -y ubuntu-drivers-common && ubuntu-drivers install && nvidia_32 ;;
     fontes-ms)   echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | debconf-set-selections
                  apt_progresso install -y ttf-mscorefonts-installer ;;
     corporativo) ok=0; for c in ${so:-$(pacotes corporativo)}; do corp_tem "$c" || corp_por "$c" || ok=1; done
@@ -414,7 +430,7 @@ um() {  # instala um opcional; 0 = deu certo
     dev)         apt_progresso install -y ${so:-python3-pip nodejs npm build-essential} ;;
     digitacao)   do_alpendre alpendre-digitacao ;;
     etiqueta)    apt_progresso install -y --no-install-recommends $(pacotes etiqueta) ;;
-    steam)       apt_progresso install -y steam-devices && flatpak_progresso com.valvesoftware.Steam ;;
+    steam)       steam ;;
     epic)        d=$(mktemp -d)
                  baixar_progresso "$EPIC_DEB" "$d/EpicGamesLauncher-x86_64.deb" \
                    && apt_progresso install -y "$d/EpicGamesLauncher-x86_64.deb"
@@ -422,8 +438,11 @@ um() {  # instala um opcional; 0 = deu certo
     jogos)       so=${so:-gamemode mangohud protonup-qt}; ok=0
                  case " $so " in *" gamemode "*) apt_progresso install -y gamemode || ok=1 ;; esac
                  case " $so " in *" mangohud "*)
-                   apt_progresso install -y mangohud || ok=1   # para jogos fora do Flatpak
-                   flatpak_progresso "org.freedesktop.Platform.VulkanLayer.MangoHud//$(ramo_steam)" || ok=1 ;; esac
+                   apt_progresso install -y mangohud || ok=1
+                   # só para quem já tem a Steam em Flatpak
+                   if tem_flatpak com.valvesoftware.Steam; then
+                     flatpak_progresso "org.freedesktop.Platform.VulkanLayer.MangoHud//$(ramo_steam)" || ok=1
+                   fi ;; esac
                  case " $so " in *" protonup-qt "*) flatpak_progresso net.davidotek.pupgui2 || ok=1 ;; esac
                  return $ok ;;
     *)           echo "opcional desconhecido: $1" >&2; return 1 ;;
