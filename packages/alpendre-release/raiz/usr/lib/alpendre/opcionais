@@ -5,7 +5,8 @@
 #   opcionais internet          sai com 0 se há internet de verdade
 #   opcionais instalar ID...    instala (o que falhar fica pendente)
 #   opcionais guardar ID...     só anota como pendente (instalação sem internet)
-#   opcionais remover ID...     remove um opcional que já vem no sistema
+#   opcionais remover ID...     remove um opcional que já vem no sistema (ou só parte dele:
+#                               "corporativo:pasta-scanner,vpn-pptp")
 #   opcionais pendentes         lista os pendentes
 #   opcionais faltando          lista os que não estão instalados (e servem para este computador)
 #   opcionais instalado ID      sai com 0 se o opcional já está instalado
@@ -90,7 +91,7 @@ descricao() {
   case "${1%%:*}" in
     nvidia) echo "Driver recomendado para a placa de vídeo NVIDIA" ;;
     fontes-ms) echo "Arial, Times New Roman, Verdana e outras" ;;
-    corporativo) echo "Entrar no domínio, Pasta do scanner e VPN SSTP" ;;
+    corporativo) echo "Entrar no domínio, Pasta do scanner, VPN SSTP e VPN PPTP" ;;
     brave) echo "Navegador que bloqueia anúncios, baixado direto do Brave" ;;
     chrome) echo "Navegador do Google, baixado direto do Google" ;;
     onlyoffice) echo "Textos, planilhas e apresentações compatíveis com o Office" ;;
@@ -119,7 +120,7 @@ pacotes() {  # pacotes do grupo (os mesmos da tela do instalador)
     rede) echo nmap tcpdump traceroute bind9-dnsutils whois ;;
     dev) echo python3-pip nodejs npm build-essential ;;
     fontes-ms) echo ttf-mscorefonts-installer ;;
-    corporativo) echo alpendre-corporativo ;;
+    corporativo) echo entrar-dominio pasta-scanner vpn-sstp vpn-pptp ;;
     brave) echo brave-browser ;;
     chrome) echo google-chrome-stable ;;
     onlyoffice) echo onlyoffice-desktopeditors ;;
@@ -149,6 +150,7 @@ instalado() {
     steam)  tem_flatpak com.valvesoftware.Steam && tem steam-devices ;;
     thincast) tem_flatpak com.thincast.client ;;
     jogos)  tem gamemode mangohud && tem_flatpak net.davidotek.pupgui2 ;;
+    corporativo) for c in $(pacotes corporativo); do corp_tem "$c" || return 1; done ;;
     *) tem $(pacotes "$1") ;;
   esac
 }
@@ -179,11 +181,51 @@ do_alpendre() {  # pacote do Alpendre: da cópia guardada no sistema ou do repos
   apt_progresso install -y "$1"
 }
 
+# Itens do Corporativo. "Entrar no domínio" e "Pasta do scanner" são do mesmo pacote e ficam
+# desligados até serem usados: tirar um deles é tirar do menu (com dpkg-divert, para não voltar
+# quando o pacote for atualizado). Sem nenhum dos dois, o pacote sai.
+corp_menu() { echo "/usr/share/applications/alpendre-$1.desktop"; }
+
+corp_tem() {
+  case "$1" in
+    vpn-sstp) tem sstp-client ;;
+    vpn-pptp) tem network-manager-pptp ;;
+    *) tem alpendre-corporativo && [ -e "$(corp_menu "$1")" ] ;;
+  esac
+}
+
+corp_por() {
+  case "$1" in
+    # o network-manager-sstp (tela de configuração) nem sempre está no Debian
+    vpn-sstp) s=""; apt-cache show network-manager-sstp >/dev/null 2>&1 && s=network-manager-sstp
+              apt_progresso install -y sstp-client $s ;;
+    vpn-pptp) apt_progresso install -y network-manager-pptp ;;
+    *) dpkg-divert --quiet --package alpendre-release --rename --remove "$(corp_menu "$1")"
+       do_alpendre alpendre-corporativo ;;
+  esac
+}
+
+corp_tirar() {
+  case "$1" in
+    vpn-sstp) for p in network-manager-sstp sstp-client; do tem "$p" && apt-get purge -y "$p"; done ;;
+    vpn-pptp) tem network-manager-pptp && apt-get purge -y network-manager-pptp ;;
+    *) m=$(corp_menu "$1")
+       dpkg-divert --quiet --package alpendre-release --divert "$m.tirado" --rename --add "$m"
+       if ! corp_tem entrar-dominio && ! corp_tem pasta-scanner; then
+         for c in entrar-dominio pasta-scanner; do
+           dpkg-divert --quiet --package alpendre-release --rename --remove "$(corp_menu "$c")"
+         done
+         tem alpendre-corporativo && apt-get purge -y alpendre-corporativo
+       fi ;;
+  esac
+}
+
 precisa_internet() {
   for i; do
     case "${i%%:*}" in
       digitacao) [ -n "$(local_deb alpendre-digitacao)" ] || return 0 ;;
-      corporativo) [ -n "$(local_deb alpendre-corporativo)" ] || return 0 ;;
+      corporativo) corp_tem vpn-sstp && corp_tem vpn-pptp || return 0
+                   tem alpendre-corporativo || [ -n "$(local_deb alpendre-corporativo)" ] || return 0 ;;
       *) return 0 ;;
     esac
   done
@@ -220,7 +262,8 @@ um() {  # instala um opcional; 0 = deu certo
     nvidia)      apt_progresso install -y ubuntu-drivers-common && ubuntu-drivers install ;;
     fontes-ms)   echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | debconf-set-selections
                  apt_progresso install -y ttf-mscorefonts-installer ;;
-    corporativo) do_alpendre alpendre-corporativo ;;
+    corporativo) ok=0; for c in ${so:-$(pacotes corporativo)}; do corp_tem "$c" || corp_por "$c" || ok=1; done
+                 return $ok ;;
     # Brave e Chrome não vêm na ISO nem no repositório do Alpendre (os termos do Google não deixam
     # distribuir o Chrome): saem sempre do repositório oficial de cada um. O pacote do Chrome troca este .sources pelo próprio, no mesmo lugar.
     brave)       repo brave-browser-release https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg \
@@ -275,7 +318,10 @@ case "$acao" in
   remover)   for i; do
                case "${i%%:*}" in
                  digitacao)   apt-get purge -y alpendre-digitacao ;;
-                 corporativo) apt-get purge -y alpendre-corporativo ;;
+                 corporativo) so=$(pacotes corporativo)
+                              case "$i" in *:*) so=$(echo "${i#*:}" | tr ',' ' ') ;; esac
+                              (set -f; so_valido corporativo $so) || continue
+                              for c in $so; do corp_tirar "$c"; done ;;
                esac; tirar "$i"
              done; true ;;
   instalar)
@@ -293,5 +339,5 @@ case "$acao" in
       if um "$i"; then tirar "$i"; else anotar "$i"; falhou=1; echo "Falhou: $(nome "$i")" >&2; fi
     done
     exit $falhou ;;
-  *) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

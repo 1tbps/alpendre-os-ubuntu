@@ -14,7 +14,7 @@ GRUPOS = {
     "digitacao": ['alpendre-digitacao'],
     "nvidia": ['nvidia-driver'],
     "fontes-ms": ['ttf-mscorefonts-installer'],
-    "corporativo": ['alpendre-corporativo'],
+    "corporativo": ['entrar-dominio', 'pasta-scanner', 'vpn-sstp', 'vpn-pptp'],
     "brave": ['brave-browser'],
     "chrome": ['google-chrome-stable'],
     "onlyoffice": ['onlyoffice-desktopeditors'],
@@ -27,7 +27,7 @@ GRUPOS = {
     "rede": ['nmap', 'tcpdump', 'traceroute', 'bind9-dnsutils', 'whois'],
     "dev": ['python3-pip', 'nodejs', 'npm', 'build-essential'],
 }
-JA_VEM = {"digitacao", "corporativo"}   # já vêm instalados; se desmarcados, são removidos
+JA_VEM = {"digitacao", "corporativo"}   # já vêm instalados; o que ficar desmarcado é removido
 SCRIPT = "/usr/lib/alpendre/opcionais"
 
 
@@ -35,18 +35,34 @@ def pretty_name():
     return "Programas opcionais"
 
 
-def escolhidos():
+def pacotes_marcados():
     pacotes = set()
     for op in libcalamares.globalstorage.value("packageOperations") or []:
         for chave in ("install", "try_install"):
             for item in op.get(chave, []) or []:
                 pacotes.add(item.get("package", "") if isinstance(item, dict) else str(item))
+    return pacotes
+
+
+def escolhidos():
+    pacotes = pacotes_marcados()
     ids = []
     for gid, todos in GRUPOS.items():
         marcados = [p for p in todos if p in pacotes]
         if not marcados:
             continue
         ids.append(gid if len(marcados) == len(todos) else gid + ":" + ",".join(marcados))
+    return ids
+
+
+def a_remover():
+    """O que já vem no sistema e ficou desmarcado: o grupo todo ou só parte ("corporativo:vpn-pptp")"""
+    pacotes = pacotes_marcados()
+    ids = []
+    for gid in sorted(JA_VEM):
+        fora = [p for p in GRUPOS[gid] if p not in pacotes]
+        if fora:
+            ids.append(gid if len(fora) == len(GRUPOS[gid]) else gid + ":" + ",".join(fora))
     return ids
 
 
@@ -65,8 +81,7 @@ def tem_internet():
 def run():
     ids = escolhidos()
     libcalamares.utils.debug("Opcionais escolhidos: {}".format(ids))
-    grupos = {i.split(":")[0] for i in ids}
-    for i in sorted(JA_VEM - grupos):
+    for i in a_remover():
         libcalamares.utils.target_env_call([SCRIPT, "remover", i])
     baixar = [i for i in ids if i.split(":")[0] not in JA_VEM]
     if not baixar:

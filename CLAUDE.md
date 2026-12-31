@@ -15,7 +15,7 @@
     | `UBUNTU_VERSION`, `UBUNTU_SUITE` (stonking) | `DEBIAN_VERSION`, `DEBIAN_SUITE` (forky) |
     | netplan, bloqueio do Snap | não existem |
     | `ubuntu-drivers` (NVIDIA) | `nvidia-driver` do non-free |
-    | hplip, printer-driver-all, network-manager-sstp | fora do testing por enquanto |
+    | hplip, printer-driver-all | fora do testing por enquanto |
 
   - No fim, diga o que foi aplicado em cada uma e o que não se aplicava (e por quê).
 - O que é de uma área de trabalho fica em `config/edicoes/<edição>` (hoje só `kde`).
