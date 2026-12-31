@@ -20,6 +20,7 @@ GRUPOS = {
     "onlyoffice": ['onlyoffice-desktopeditors'],
     "anydesk": ['anydesk'],
     "thincast": ['thincast'],
+    "virt": ['virt-manager'],
     "steam": ['steam'],
     "epic": ['epic-games-launcher'],
     "jogos": ['gamemode', 'mangohud', 'protonup-qt'],
