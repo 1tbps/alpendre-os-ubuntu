@@ -24,7 +24,7 @@ GRUPOS = {
     "steam": ['steam'],
     "epic": ['epic-games-launcher'],
     "jogos": ['gamemode', 'mangohud', 'protonup-qt'],
-    "terminal": ['git', 'curl', 'htop', 'tmux', 'vim', 'fzf', 'ripgrep', 'bat'],
+    "terminal": ['git', 'gh', 'curl', 'htop', 'tmux', 'vim', 'fzf', 'ripgrep', 'bat'],
     "rede": ['nmap', 'tcpdump', 'traceroute', 'bind9-dnsutils', 'whois'],
     "dev": ['python3-pip', 'nodejs', 'npm', 'build-essential'],
 }

@@ -108,7 +108,7 @@ descricao() {
     steam) echo "Loja e jogos da Steam, com o Proton para jogos de Windows" ;;
     epic) echo "Loja e jogos da Epic Games (cliente oficial para Linux, versão prévia)" ;;
     jogos) echo "GameMode, MangoHud (FPS na tela) e ProtonUp-Qt" ;;
-    terminal) echo "git, curl, htop, tmux, vim, fzf, ripgrep e bat" ;;
+    terminal) echo "git, gh, curl, htop, tmux, vim, fzf, ripgrep e bat" ;;
     rede) echo "nmap, tcpdump, traceroute, dig e whois" ;;
     dev) echo "Python (pip), Node.js e compiladores" ;;
     digitacao) echo "Curso de digitação com lições e jogos" ;;
@@ -134,7 +134,8 @@ item_descricao() {
     gamemode) echo "Mais desempenho enquanto o jogo roda" ;;
     mangohud) echo "FPS, CPU e GPU na tela durante o jogo" ;;
     protonup-qt) echo "Instala outras versões do Proton (GE-Proton)" ;;
-    git) echo "Controle de versões" ;; curl) echo "Baixar pela linha de comando" ;;
+    git) echo "Controle de versões" ;; gh) echo "Programa do GitHub para o terminal" ;;
+    curl) echo "Baixar pela linha de comando" ;;
     htop) echo "Monitor de processos" ;; tmux) echo "Várias janelas no terminal" ;;
     vim) echo "Editor de texto no terminal" ;; fzf) echo "Busca interativa" ;;
     ripgrep) echo "Busca rápida em arquivos" ;; bat) echo "cat com cores" ;;
@@ -154,7 +155,7 @@ tem() {  # tem PACOTE...: 0 se todos estão instalados
 
 pacotes() {  # pacotes do grupo (os mesmos da tela do instalador)
   case "${1%%:*}" in
-    terminal) echo git curl htop tmux vim fzf ripgrep bat ;;
+    terminal) echo git gh curl htop tmux vim fzf ripgrep bat ;;
     rede) echo nmap tcpdump traceroute bind9-dnsutils whois ;;
     dev) echo python3-pip nodejs npm build-essential ;;
     fontes-ms) echo ttf-mscorefonts-installer ;;
@@ -425,7 +426,12 @@ um() {  # instala um opcional; 0 = deu certo
                  && apt_progresso update && apt_progresso install -y anydesk ;;
     thincast)    flatpak_progresso com.thincast.client ;;   # do Flathub, como a Steam
     virt)        virt ;;
-    terminal)    apt_progresso install -y ${so:-git curl htop tmux vim fzf ripgrep bat} ;;
+    terminal)    # o gh vem do repositório do GitHub (alpendre-release): separado, uma falha nele não derruba os outros
+                 so=${so:-$(pacotes terminal)}; ok=0; outros=""; gh=nao
+                 for c in $so; do if [ "$c" = gh ]; then gh=sim; else outros="$outros $c"; fi; done
+                 if [ -n "$outros" ]; then apt_progresso install -y $outros || ok=1; fi
+                 if [ $gh = sim ]; then apt_progresso install -y gh || ok=1; fi
+                 return $ok ;;
     rede)        apt_progresso install -y ${so:-nmap tcpdump traceroute bind9-dnsutils whois} ;;
     dev)         apt_progresso install -y ${so:-python3-pip nodejs npm build-essential} ;;
     digitacao)   do_alpendre alpendre-digitacao ;;
