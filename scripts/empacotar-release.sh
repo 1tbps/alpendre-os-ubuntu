@@ -6,7 +6,7 @@ R=$(cd "$(dirname "$0")/.." && pwd); . "$R/config/alpendre.env"
 OUT=${1:?pasta de saída}
 BASE=${ALPENDRE_VERSION%%~*}; DEV=""
 case "$ALPENDRE_VERSION" in *~dev*) DEV=" dev ${ALPENDRE_VERSION##*~dev}" ;; esac
-NOME_BONITO="Alpendre OS $BASE $ALPENDRE_CODENAME$DEV"
+NOME_BONITO="Alpendre OS $ALPENDRE_CODENAME $BASE$DEV"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cp -a "$R/packages/alpendre-release/raiz/." "$T/"
 # só arquivos de texto (a chave em /usr/share/keyrings é binária)
